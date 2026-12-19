@@ -22,7 +22,7 @@ WEB S KATALOGEM DÍLŮ – JAK HO SPUSTIT (jednorázově, cca 15 minut)
    - Fotky nahrávejte do ní, odkaz na fotku vložte do sloupce Fotky v tabulce.
 
 5) NÁHLED PŘI SDÍLENÍ (Facebook, WhatsApp)
-   - V index.html nahraďte  content="thumb.png"  za celou adresu, např.  content="https://www.vasedomena.cz/thumb.png"
+   - V index.html nahraďte  content="thumb.png"  za celou adresu, např.  content="https://praguecarparts.com/thumb.png" (už nastaveno)
 
 Když tabulka není dostupná, web ukáže zálohu dílů ze souboru data.csv (stav k 19. 12. 2026).
 Návod pro každodenní úpravy je přímo v tabulce na listu „Návod“.
