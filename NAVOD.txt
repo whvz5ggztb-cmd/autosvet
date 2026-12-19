@@ -1,0 +1,28 @@
+WEB S KATALOGEM DÍLŮ – JAK HO SPUSTIT (jednorázově, cca 15 minut)
+
+1) GOOGLE TABULKA
+   - Otevřete drive.google.com → Nový → Nahrát soubor → katalog-dilu-tabulka.xlsx
+   - Soubor otevřete a zvolte Soubor → Uložit jako Tabulky Google.
+   - Počkejte, až se doplní šedé sloupce s překlady (může to trvat pár minut).
+   - Soubor → Sdílet → Publikovat na webu → vyberte list „Díly“ a formát „Hodnoty oddělené čárkami (.csv)“ → Publikovat.
+   - Zkopírujte odkaz, který Google ukáže.
+
+2) ODKAZ DO WEBU
+   - Otevřete soubor config.js (třeba v Poznámkovém bloku) a odkaz vložte mezi uvozovky:
+     window.SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/....../pub?gid=0&single=true&output=csv";
+   - Uložte.
+
+3) NAHRÁNÍ NA HOSTING
+   - Přes FTP (např. FileZilla) nebo správce souborů hostingu nahrajte VŠECHNY soubory a složku img
+     do kořenové složky webu (obvykle www, public_html nebo domains/vasedomena.cz).
+   - Otevřete vaši doménu v prohlížeči. Hotovo.
+
+4) FOTKY PRO NOVÉ DÍLY
+   - Na Google Disku vytvořte složku „Fotky dílů“ a nastavte ji: Sdílet → Obecný přístup → Kdokoli s odkazem → Čtenář.
+   - Fotky nahrávejte do ní, odkaz na fotku vložte do sloupce Fotky v tabulce.
+
+5) NÁHLED PŘI SDÍLENÍ (Facebook, WhatsApp)
+   - V index.html nahraďte  content="thumb.png"  za celou adresu, např.  content="https://www.vasedomena.cz/thumb.png"
+
+Když tabulka není dostupná, web ukáže zálohu dílů ze souboru data.csv (stav k 19. 12. 2026).
+Návod pro každodenní úpravy je přímo v tabulce na listu „Návod“.

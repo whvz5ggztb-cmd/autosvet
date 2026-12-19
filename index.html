@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog dílů Koněprusy</title>
+<meta name="description" content="Použité originální autodíly Škoda, VW, Audi. 479 dílů s fotkami, osobní odběr Koněprusy u Berouna, tel. 607 992 337.">
+<meta property="og:title" content="Použité originální autodíly Škoda, VW, Audi">
+<meta property="og:description" content="479 dílů s fotkami. Osobní odběr Koněprusy u Berouna, tel. 607 992 337. CZ · PL · UA · EN · DE">
+<meta property="og:image" content="thumb.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#07090d);--card:light-dark(#fff,#121722);--ink:light-dark(#111722,#e9edf4);--mut:light-dark(#5a6475,#9aa5b8);--line:light-dark(#d5dbe5,#232b3a);--soft:light-dark(#e6ebf3,#1a2130);--band:#0a0d14;--blue:#1e63f0;--bluei:light-dark(#1550d0,#7aa6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.price,.chip,.num,.stats b{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font:inherit}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+header.top{background:linear-gradient(180deg,#0a0d14,#0f1830);color:#f4f6fa;padding:30px 0 26px;border-bottom:4px solid var(--blue)}
+header.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:end}
+h1{font-size:clamp(30px,5.5vw,50px);line-height:1.05;margin:0 0 8px;font-weight:700}
+.lead{margin:0;color:#b9c3d6;max-width:62ch}
+.contact{text-align:right}.num{font-size:30px;font-weight:700;color:#fff;text-decoration:none;display:block;line-height:1.1}.contact small{color:#b9c3d6}
+.stats{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}.stats b{font-size:30px;line-height:1;display:block;color:#fff}.stats span{color:#9fb0cc;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:14px}.langs button{font-weight:600;font-size:15px;min-height:40px;min-width:46px;padding:6px 10px;border-radius:8px;border:1px solid #334160;background:transparent;color:#f4f6fa;cursor:pointer}.langs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#q{flex:1 1 240px}
+#fbtn{display:none;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.chip{flex:none;font-size:17px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.chip i{font-style:normal;opacity:.65;margin-left:5px}
+#models:empty{display:none}#models .chip{font-size:15px;min-height:36px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding:22px 0 48px}#info{color:var(--mut);margin:0 0 14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--blue);box-shadow:0 6px 24px rgba(20,60,160,.12)}
+.open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.ph{width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--mut)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph svg{width:96px;height:56px}
+.card h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--mut);flex:1;align-content:flex-start}.tags span{background:var(--soft);border-radius:6px;padding:1px 7px}
+.price{font-size:26px;font-weight:700;color:var(--bluei);line-height:1}.price.n{font-size:20px;color:var(--mut)}
+.want{min-height:44px;border-radius:8px;border:1px solid var(--blue);background:transparent;color:var(--bluei);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.want:hover{background:var(--blue);color:#fff}.want svg{width:18px;height:18px}
+.empty{padding:40px;text-align:center;color:var(--mut);grid-column:1/-1}
+.pager{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:28px 0 0}.pager button{font:600 17px "Barlow Condensed",Barlow,sans-serif;min-width:44px;min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.pager button[aria-current=page]{background:var(--blue);border-color:var(--blue);color:#fff}.pager button:disabled{opacity:.4;cursor:default}.pager span{align-self:center;color:var(--mut)}
+footer{background:var(--band);color:#b9c3d6;padding:28px 0;font-size:14px}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(4,7,14,.7)}
+#det{width:min(1040px,calc(100% - 32px));max-height:calc(100dvh - 32px);border-radius:16px}
+.dw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-height:calc(100dvh - 32px)}
+.gal{background:#05070b;position:relative;display:flex;flex-direction:column;min-height:0}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
+.slides>div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;aspect-ratio:4/3}
+.slides img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.slides svg{width:40%;color:#6b7891}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#111;font-size:24px;cursor:pointer;display:grid;place-items:center}.nav.p{left:10px}.nav.n{right:10px}.nav[hidden]{display:none}
+.thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto}.thumbs:empty{display:none}.thumbs button{flex:none;width:64px;height:48px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;background:none}.thumbs button[aria-current=true]{border-color:var(--blue)}.thumbs img{width:100%;height:100%;object-fit:cover}
+.cnt{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:2px 8px;border-radius:6px}
+.inf{padding:22px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.inf h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1}
+.inf .price{font-size:34px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+.acts{display:grid;gap:8px}.acts a,.acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.acts .wa{background:#1f9d55;border-color:#1f9d55;color:#fff}.acts .pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.small{color:var(--mut);font-size:14px;margin:0}
+.x{position:absolute;right:10px;top:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:22px;cursor:pointer}
+#zoom{width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;border-radius:0}#zoom img{width:100%;height:100%;object-fit:contain}
+@media(max-width:820px){.dw{grid-template-columns:1fr;overflow-y:auto}.inf{overflow:visible}#det{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0}}
+@media(max-width:700px){
+ header.top{padding:18px 0 16px}header.top .wrap{grid-template-columns:1fr;gap:10px}.lead{display:none}.stats{margin-top:8px;gap:18px}.stats b{font-size:24px}
+ .contact{text-align:left;display:flex;flex-direction:column;gap:2px}.langs{justify-content:flex-start;margin-bottom:8px;order:-1}.num{font-size:24px}
+ #fbtn{display:block}.flt{display:none}.flt.on{display:block}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:10px;gap:8px}.card h3{font-size:15px}.price{font-size:21px}.tags{font-size:12px}.meta{font-size:12px}
+ .want{min-height:40px;font-size:14px}.want svg{display:none}.wrap{padding:0 12px}
+}
+@media(max-width:360px){#grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap">
+<div><h1 id="h1"></h1><p class="lead" id="lead"></p>
+<div class="stats"><div><b id="sN">0</b><span id="lN"></span></div><div><b id="sB">0</b><span id="lB"></span></div></div></div>
+<div class="contact"><div class="langs" role="group" aria-label="Jazyk / Język / Мова / Language / Sprache"><button data-l="cs">CZ</button><button data-l="pl">PL</button><button data-l="uk">UA</button><button data-l="en">EN</button><button data-l="de">DE</button></div><small id="call"></small><a class="num" href="tel:+420607992337">607 992 337</a><small>+420 607 992 337 · Koněprusy</small></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<div class="row"><input id="q" type="search" autocomplete="off"><button id="fbtn" type="button" aria-expanded="false" aria-controls="flt"></button></div>
+<div class="flt" id="flt"><div class="row" style="padding-top:10px"><select id="sort"><option value="new"></option><option value="asc"></option><option value="desc"></option><option value="az"></option></select></div>
+<div class="chips" id="cats" role="group"></div><div class="chips" id="brands" role="group"></div><div class="chips" id="models" role="group"></div></div>
+</div></div>
+<main><div class="wrap"><p id="info"></p><div id="grid"></div><nav class="pager" id="pager"></nav></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<dialog id="det" aria-labelledby="dT"><div class="dw">
+<div class="gal"><button class="x" id="dX" type="button">×</button><span class="cnt" id="cnt"></span><div class="slides" id="slides"></div><button class="nav p" id="gp" type="button">‹</button><button class="nav n" id="gn" type="button">›</button><div class="thumbs" id="thumbs"></div></div>
+<div class="inf"><div class="meta" id="dMeta"></div><h2 id="dT"></h2><div class="price" id="dP"></div><dl class="kv" id="dKv"></dl>
+<div class="acts"><a class="wa" id="dWa" target="_blank" rel="noopener"></a><div class="two"><a class="pri" id="dCall" href="tel:+420607992337"></a><a id="dSms"></a></div><button type="button" id="dCopy"></button></div>
+<p class="small" id="dNum"></p></div></div></dialog>
+<dialog id="zoom"><button class="x" id="zX" type="button">×</button><img id="zImg" alt=""></dialog>
+<script>
+{
+let D=[];
+const L={"cs": {"title": "Použité originální autodíly", "lead": "Nárazníky, světlomety, chladiče, masky, senzory a další originální díly hlavně na Škodu, VW a Audi, ročníky 2010 až 2026. Osobní odběr v Koněprusích u Berouna.", "sN": "dílů v katalogu", "sB": "značek", "sP": "nejnižší cena", "call": "Volejte nebo pište SMS", "q": "Hledat díl, model nebo číslo dílu", "sort": ["Nejnovější", "Nejlevnější", "Nejdražší", "Podle názvu"], "all": "Vše", "agree": "Cena dohodou", "info": "Díly {a}–{b} z {n}", "none": "Nic jsme nenašli. Zkuste jiné slovo nebo zrušte filtr.", "prev": "Předchozí", "next": "Další", "cur": "Kč", "foot": "Použité originální díly z vlastního servisu. Osobní odběr v Koněprusích u Berouna, telefon +420 607 992 337. Katalog obsahuje 479 dílů, stav k 19. 12. 2026.", "cats": "Druh dílu", "brands": "Značka", "other": "Ostatní", "vw": "Koncern VW", "col": ["Díl", "Druh", "Značka", "Cena", "Odkaz"], "C": {"Nárazníky": "Nárazníky", "Světla": "Světla", "Chlazení": "Chlazení", "Masky a mřížky": "Masky a mřížky", "Senzory a elektronika": "Senzory a elektronika", "Interiér a airbagy": "Interiér a airbagy", "Dveře a víka": "Dveře a víka", "Výztuhy a nosníky": "Výztuhy a nosníky", "Blatníky": "Blatníky", "Kapoty": "Kapoty", "Ostatní": "Ostatní", "Podběhy a kryty": "Podběhy a kryty", "Lišty a prahy": "Lišty a prahy", "Zrcátka": "Zrcátka"}, "models": "Model", "anyModel": "Všechny modely", "otherModel": "Univerzální / jiné", "want": "Mám zájem", "wtitle": "Mám zájem o díl", "wsub": "Napište nebo zavolejte, zpráva s názvem dílu a odkazem se vyplní sama.", "wa": "WhatsApp", "sms": "SMS", "callb": "Zavolat", "copy": "Kopírovat zprávu", "copied": "Zkopírováno", "close": "Zavřít", "msg": "Dobrý den, mám zájem o díl: {t}, {p}. Kód v katalogu: {id}.", "num": "Telefon", "filters": "Filtry", "code": "Kód v katalogu", "pn": "Číslo dílu", "specs": "Parametry", "back": "Zpět na katalog", "photo": "Fotka", "of": "z", "S": {"c_black": "černý", "c_white": "bílý", "c_blue": "modrý", "c_silver": "stříbrný", "c_grey": "šedý", "c_red": "červený", "c_brown": "hnědý", "c_cappuccino": "cappuccino", "pdc": "s PDC", "nopdc": "bez PDC", "wash": "s ostřikovači", "nowash": "bez ostřikovačů", "s_l": "levý", "s_r": "pravý", "s_lr": "levý i pravý", "new": "nový", "orig": "originál"}, "pdcN": "{n}× PDC"}, "pl": {"title": "Używane oryginalne części samochodowe", "lead": "Zderzaki, reflektory, chłodnice, grille, czujniki i inne oryginalne części głównie do Škody, VW i Audi, roczniki 2010–2026. Odbiór osobisty w Koněprusy koło Berouna (Czechy).", "sN": "części w katalogu", "sB": "marek", "sP": "najniższa cena", "call": "Zadzwoń lub napisz SMS", "q": "Szukaj części, modelu lub numeru", "sort": ["Najnowsze", "Najtańsze", "Najdroższe", "Według nazwy"], "all": "Wszystko", "agree": "Cena do uzgodnienia", "info": "Części {a}–{b} z {n}", "none": "Nic nie znaleziono. Spróbuj innego słowa lub usuń filtr.", "prev": "Poprzednia", "next": "Następna", "cur": "CZK", "foot": "Używane oryginalne części z własnego serwisu. Odbiór osobisty w Koněprusy koło Berouna (Czechy), telefon +420 607 992 337. Katalog zawiera 479 części, stan na 19.12.2026.", "cats": "Rodzaj części", "brands": "Marka", "other": "Inne", "vw": "Koncern VW", "col": ["Część", "Rodzaj", "Marka", "Cena", "Link"], "C": {"Nárazníky": "Zderzaki", "Světla": "Lampy", "Chlazení": "Chłodzenie", "Masky a mřížky": "Grille i kratki", "Senzory a elektronika": "Czujniki i elektronika", "Interiér a airbagy": "Wnętrze i poduszki", "Dveře a víka": "Drzwi i klapy", "Výztuhy a nosníky": "Wzmocnienia i belki", "Blatníky": "Błotniki", "Kapoty": "Maski", "Ostatní": "Inne", "Podběhy a kryty": "Nadkola i osłony", "Lišty a prahy": "Listwy i progi", "Zrcátka": "Lusterka"}, "models": "Model", "anyModel": "Wszystkie modele", "otherModel": "Uniwersalne / inne", "want": "Jestem zainteresowany", "wtitle": "Zapytanie o część", "wsub": "Napisz lub zadzwoń, wiadomość z nazwą części i linkiem wypełni się sama.", "wa": "WhatsApp", "sms": "SMS", "callb": "Zadzwoń", "copy": "Kopiuj wiadomość", "copied": "Skopiowano", "close": "Zamknij", "msg": "Dzień dobry, jestem zainteresowany częścią: {t}, {p}. Kod w katalogu: {id}.", "num": "Telefon", "filters": "Filtry", "code": "Kod w katalogu", "pn": "Numer części", "specs": "Parametry", "back": "Powrót do katalogu", "photo": "Zdjęcie", "of": "z", "S": {"c_black": "czarny", "c_white": "biały", "c_blue": "niebieski", "c_silver": "srebrny", "c_grey": "szary", "c_red": "czerwony", "c_brown": "brązowy", "c_cappuccino": "cappuccino", "pdc": "z PDC", "nopdc": "bez PDC", "wash": "ze spryskiwaczami", "nowash": "bez spryskiwaczy", "s_l": "lewy", "s_r": "prawy", "s_lr": "lewy i prawy", "new": "nowy", "orig": "oryginał"}, "pdcN": "{n}× PDC"}, "uk": {"title": "Вживані оригінальні автозапчастини", "lead": "Бампери, фари, радіатори, решітки, датчики та інші оригінальні деталі переважно для Škoda, VW і Audi, роки 2010–2026. Самовивіз у Конєпруси біля Бероуна (Чехія).", "sN": "деталей у каталозі", "sB": "марок", "sP": "найнижча ціна", "call": "Телефонуйте або пишіть SMS", "q": "Пошук деталі, моделі або номера", "sort": ["Найновіші", "Найдешевші", "Найдорожчі", "За назвою"], "all": "Усі", "agree": "Ціна договірна", "info": "Деталі {a}–{b} з {n}", "none": "Нічого не знайдено. Спробуйте інше слово або скиньте фільтр.", "prev": "Попередня", "next": "Наступна", "cur": "CZK", "foot": "Вживані оригінальні деталі з власного сервісу. Самовивіз у Конєпруси біля Бероуна (Чехія), телефон +420 607 992 337. Каталог містить 479 деталей станом на 19.12.2026.", "cats": "Тип деталі", "brands": "Марка", "other": "Інше", "vw": "Концерн VW", "col": ["Деталь", "Тип", "Марка", "Ціна", "Посилання"], "C": {"Nárazníky": "Бампери", "Světla": "Фари", "Chlazení": "Охолодження", "Masky a mřížky": "Решітки", "Senzory a elektronika": "Датчики та електроніка", "Interiér a airbagy": "Салон і подушки безпеки", "Dveře a víka": "Двері та кришки", "Výztuhy a nosníky": "Підсилювачі та балки", "Blatníky": "Крила", "Kapoty": "Капоти", "Ostatní": "Інше", "Podběhy a kryty": "Підкрилки та захист", "Lišty a prahy": "Молдинги та пороги", "Zrcátka": "Дзеркала"}, "models": "Модель", "anyModel": "Усі моделі", "otherModel": "Універсальні / інші", "want": "Мене цікавить", "wtitle": "Запит щодо деталі", "wsub": "Напишіть або зателефонуйте, повідомлення з назвою деталі та посиланням заповниться автоматично.", "wa": "WhatsApp", "sms": "SMS", "callb": "Зателефонувати", "copy": "Копіювати повідомлення", "copied": "Скопійовано", "close": "Закрити", "msg": "Добрий день, мене цікавить деталь: {t}, {p}. Код у каталозі: {id}.", "num": "Телефон", "filters": "Фільтри", "code": "Код у каталозі", "pn": "Номер деталі", "specs": "Параметри", "back": "Назад до каталогу", "photo": "Фото", "of": "з", "S": {"c_black": "чорний", "c_white": "білий", "c_blue": "синій", "c_silver": "сріблястий", "c_grey": "сірий", "c_red": "червоний", "c_brown": "коричневий", "c_cappuccino": "капучино", "pdc": "з PDC", "nopdc": "без PDC", "wash": "з омивачами", "nowash": "без омивачів", "s_l": "лівий", "s_r": "правий", "s_lr": "лівий і правий", "new": "новий", "orig": "оригінал"}, "pdcN": "{n}× PDC"}, "en": {"title": "Used genuine car parts", "lead": "Bumpers, headlights, radiators, grilles, sensors and other genuine parts, mainly for Škoda, VW and Audi, model years 2010 to 2026. Pickup in Koněprusy near Beroun, Czech Republic.", "sN": "parts in catalogue", "sB": "brands", "sP": "", "call": "Call or send a text", "q": "Search part, model or part number", "sort": ["Newest", "Cheapest", "Most expensive", "By name"], "all": "All", "agree": "Price on request", "info": "Parts {a}–{b} of {n}", "none": "Nothing found. Try another word or clear the filter.", "prev": "Previous", "next": "Next", "cur": "CZK", "foot": "Used genuine parts from our own workshop. Pickup in Koněprusy near Beroun, Czech Republic, phone +420 607 992 337. The catalogue holds 479 parts as of 19 Dec 2026.", "cats": "Part type", "brands": "Brand", "other": "Other", "vw": "VW Group", "col": ["Part", "Type", "Brand", "Price", "Link"], "models": "Model", "anyModel": "All models", "otherModel": "Universal / other", "want": "I'm interested", "wtitle": "Ask about this part", "wsub": "Write or call us. The message with the part name and link is filled in for you.", "wa": "WhatsApp", "sms": "SMS", "callb": "Call", "copy": "Copy message", "copied": "Copied", "close": "Close", "msg": "Hello, I'm interested in this part: {t}, {p}. Catalogue code: {id}.", "num": "Phone", "C": {"Nárazníky": "Bumpers", "Světla": "Lights", "Chlazení": "Cooling", "Masky a mřížky": "Grilles", "Senzory a elektronika": "Sensors & electronics", "Interiér a airbagy": "Interior & airbags", "Dveře a víka": "Doors & lids", "Výztuhy a nosníky": "Reinforcements", "Blatníky": "Fenders", "Kapoty": "Bonnets", "Ostatní": "Other", "Podběhy a kryty": "Arch liners & covers", "Lišty a prahy": "Trims & sills", "Zrcátka": "Mirrors"}, "filters": "Filters", "code": "Catalogue code", "pn": "Part number", "specs": "Details", "back": "Back to catalogue", "photo": "Photo", "of": "of", "S": {"c_black": "black", "c_white": "white", "c_blue": "blue", "c_silver": "silver", "c_grey": "grey", "c_red": "red", "c_brown": "brown", "c_cappuccino": "cappuccino", "pdc": "with PDC", "nopdc": "without PDC", "wash": "with washers", "nowash": "without washers", "s_l": "left", "s_r": "right", "s_lr": "left and right", "new": "new", "orig": "genuine"}, "pdcN": "{n}× PDC"}, "de": {"title": "Gebrauchte Original-Autoteile", "lead": "Stoßstangen, Scheinwerfer, Kühler, Kühlergrills, Sensoren und weitere Originalteile, vor allem für Škoda, VW und Audi, Baujahre 2010 bis 2026. Abholung in Koněprusy bei Beroun, Tschechien.", "sN": "Teile im Katalog", "sB": "Marken", "sP": "", "call": "Anrufen oder SMS schreiben", "q": "Teil, Modell oder Teilenummer suchen", "sort": ["Neueste", "Günstigste", "Teuerste", "Nach Name"], "all": "Alle", "agree": "Preis auf Anfrage", "info": "Teile {a}–{b} von {n}", "none": "Nichts gefunden. Versuchen Sie ein anderes Wort oder setzen Sie den Filter zurück.", "prev": "Zurück", "next": "Weiter", "cur": "CZK", "foot": "Gebrauchte Originalteile aus eigener Werkstatt. Abholung in Koněprusy bei Beroun, Tschechien, Telefon +420 607 992 337. Der Katalog enthält 479 Teile, Stand 19.12.2026.", "cats": "Teileart", "brands": "Marke", "other": "Sonstige", "vw": "VW-Konzern", "col": ["Teil", "Art", "Marke", "Preis", "Link"], "models": "Modell", "anyModel": "Alle Modelle", "otherModel": "Universal / sonstige", "want": "Ich habe Interesse", "wtitle": "Anfrage zum Teil", "wsub": "Schreiben Sie uns oder rufen Sie an. Die Nachricht mit Teilename und Link wird automatisch ausgefüllt.", "wa": "WhatsApp", "sms": "SMS", "callb": "Anrufen", "copy": "Nachricht kopieren", "copied": "Kopiert", "close": "Schließen", "msg": "Guten Tag, ich interessiere mich für dieses Teil: {t}, {p}. Katalognummer: {id}.", "num": "Telefon", "C": {"Nárazníky": "Stoßstangen", "Světla": "Beleuchtung", "Chlazení": "Kühlung", "Masky a mřížky": "Kühlergrills", "Senzory a elektronika": "Sensoren & Elektronik", "Interiér a airbagy": "Innenraum & Airbags", "Dveře a víka": "Türen & Klappen", "Výztuhy a nosníky": "Verstärkungen & Träger", "Blatníky": "Kotflügel", "Kapoty": "Motorhauben", "Ostatní": "Sonstiges", "Podběhy a kryty": "Radhausschalen & Abdeckungen", "Lišty a prahy": "Leisten & Schweller", "Zrcátka": "Spiegel"}, "filters": "Filter", "code": "Katalognummer", "pn": "Teilenummer", "specs": "Details", "back": "Zurück zum Katalog", "photo": "Foto", "of": "von", "S": {"c_black": "schwarz", "c_white": "weiß", "c_blue": "blau", "c_silver": "silber", "c_grey": "grau", "c_red": "rot", "c_brown": "braun", "c_cappuccino": "Cappuccino", "pdc": "mit PDC", "nopdc": "ohne PDC", "wash": "mit SRA", "nowash": "ohne SRA", "s_l": "links", "s_r": "rechts", "s_lr": "links und rechts", "new": "neu", "orig": "Original"}, "pdcN": "{n}× PDC"}};
+const IC={"Nárazníky":'<path d="M6 30q0-14 14-16h56q14 2 14 16v6q0 4-4 4H10q-4 0-4-4z" fill="none" stroke="currentColor" stroke-width="3"/><rect x="34" y="22" width="28" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="18" cy="30" r="3" fill="currentColor"/><circle cx="78" cy="30" r="3" fill="currentColor"/>',
+"Světla":'<path d="M8 40 18 16h62q10 0 10 12v4q0 8-10 8z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="28" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="64" cy="28" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 36h56" stroke="currentColor" stroke-width="2.5"/>',
+"Kapoty":'<path d="M10 42 20 12h56l10 30z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M40 12 36 42M56 12l4 30" stroke="currentColor" stroke-width="2"/>',
+"Blatníky":'<path d="M8 42V24q0-10 12-12h40q16 0 28 14v16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M26 42a16 16 0 0 1 32 0" fill="none" stroke="currentColor" stroke-width="3"/>',
+"Masky a mřížky":'<rect x="10" y="12" width="76" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20h56M20 28h56M20 36h56" stroke="currentColor" stroke-width="2"/>',
+"Chlazení":'<rect x="12" y="10" width="72" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 10v36M32 10v36M42 10v36M52 10v36M62 10v36M72 10v36" stroke="currentColor" stroke-width="1.6"/>',
+"Ostatní":'<circle cx="48" cy="28" r="14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="48" cy="28" r="5" fill="currentColor"/><path d="M48 8v6M48 42v6M28 28h6M62 28h6" stroke="currentColor" stroke-width="3"/>'};
+const PER=50,TEL='420607992337';
+/* === NASTAVENÍ: sem vložte odkaz na tabulku publikovanou jako CSV (Soubor → Sdílet → Publikovat na webu → list Díly → CSV) === */
+const SHEET_CSV=window.SHEET_CSV||'';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const S={q:'',c:'Vše',b:'Vše',m:'Vše',sort:'new',lang:'cs',pg:1};
+try{const o=JSON.parse(localStorage.getItem('katalog2')||'{}');for(const k of['q','c','b','m','sort','lang'])if(k in o)S[k]=o[k]}catch(e){}
+const h0=location.hash.slice(1);if(L[h0])S.lang=h0;
+let T=L[S.lang];
+const kc=n=>n.toLocaleString('cs-CZ')+' '+T.cur;
+const pr=x=>x.p?kc(x.p):T.agree;
+const tt=x=>x[{cs:'tc',pl:'tp',uk:'tu',en:'te',de:'td'}[S.lang]]||x.tc||x.t;
+const cn=c=>T.C[c]||c,bn=b=>b==='Ostatní'?T.other:b==='Koncern VW'?T.vw:b;
+const sps=x=>(x.sp[S.lang]||x.sp.cs||[]);
+const photos=x=>x.f;
+const count=k=>D.reduce((m,r)=>(m[r[k]]=(m[r[k]]||0)+1,m),{});
+
+function chips(el,k,lab){const c=count(k),list=['Vše',...Object.keys(c).sort((a,b)=>c[b]-c[a])];
+ $(el).setAttribute('aria-label',T[el]);
+ $(el).innerHTML=list.map(x=>`<button class="chip" data-v="${esc(x)}" aria-pressed="${S[k]===x}">${esc(x==='Vše'?T.all:lab(x))}<i>${x==='Vše'?D.length:c[x]}</i></button>`).join('');
+ $(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S[k]=b.dataset.v;S.pg=1;if(k==='b'){S.m='Vše';models()}$(el).querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}}
+function models(){const el=$('models');if(S.b==='Vše'){el.innerHTML='';return}
+ const c={};D.forEach(x=>{if(x.b===S.b){const k=x.m||'';c[k]=(c[k]||0)+1}});const ks=Object.keys(c).filter(k=>k).sort((a,b)=>c[b]-c[a]);
+ if(!ks.length){el.innerHTML='';return}if(c[''])ks.push('');
+ el.setAttribute('aria-label',T.models);
+ el.innerHTML=[`<button class="chip" data-v="Vše" aria-pressed="${S.m==='Vše'}">${esc(T.anyModel)}</button>`,...ks.map(k=>`<button class="chip" data-v="${esc(k)}" aria-pressed="${S.m===k}">${esc(k||T.otherModel)}<i>${c[k]}</i></button>`)].join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.m=b.dataset.v;S.pg=1;el.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}}
+function list(){const q=norm(S.q).split(/\s+/).filter(Boolean);
+ let r=D.filter(x=>(S.c==='Vše'||x.c===S.c)&&(S.b==='Vše'||x.b===S.b)&&(S.b==='Vše'||S.m==='Vše'||x.m===S.m)&&q.every(w=>x._s.includes(w)));
+ const p=x=>x.p||Infinity;
+ if(S.sort==='asc')r.sort((a,b)=>p(a)-p(b));else if(S.sort==='desc')r.sort((a,b)=>b.p-a.p);else if(S.sort==='az')r.sort((a,b)=>tt(a).localeCompare(tt(b),S.lang));
+ return r}
+function pages(n,c){if(n<=9)return[...Array(n)].map((_,i)=>i+1);return[...new Set([1,2,n-1,n,c-1,c,c+1])].filter(i=>i>=1&&i<=n).sort((a,b)=>a-b)}
+function fcount(){return(S.c!=='Vše')+(S.b!=='Vše')+(S.m!=='Vše')+(S.sort!=='new')}
+function draw(){const r=list(),n=Math.max(1,Math.ceil(r.length/PER));if(S.pg>n)S.pg=n;
+ try{localStorage.setItem('katalog2',JSON.stringify(S))}catch(e){}
+ const a=(S.pg-1)*PER,sl=r.slice(a,a+PER),f=fcount();
+ $('fbtn').textContent=T.filters+(f?` (${f})`:'');
+ $('info').textContent=r.length?T.info.replace('{a}',a+1).replace('{b}',a+sl.length).replace('{n}',r.length):'';
+ $('grid').innerHTML=sl.length?sl.map(x=>`<div class="card"><button class="open" type="button" data-id="${x.id}">
+<span class="meta"><span>${esc(cn(x.c))}</span><span>${esc(bn(x.b))}</span></span>
+<span class="ph">${x.f.length?`<img src="${esc(src(x.f[0],600))}" alt="" loading="lazy" width="640" height="480" referrerpolicy="no-referrer">`:`<svg viewBox="0 0 96 56" aria-hidden="true">${IC[x.c]||IC['Ostatní']}</svg>`}</span>
+<h3>${esc(tt(x))}</h3>
+<span class="tags">${sps(x).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join('')}</span>
+${x.p?`<span class="price">${kc(x.p)}</span>`:`<span class="price n">${esc(T.agree)}</span>`}</button>
+<button type="button" class="want" data-id="${x.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.9A8 8 0 1 1 21 12z"/></svg>${esc(T.want)}</button></div>`).join(''):`<div class="empty">${esc(T.none)}</div>`;
+ let pb='';if(n>1){let last=0;pb+=`<button data-p="${S.pg-1}" ${S.pg===1?'disabled':''} aria-label="${esc(T.prev)}">‹</button>`;
+  for(const i of pages(n,S.pg)){if(i-last>1)pb+='<span>…</span>';pb+=`<button data-p="${i}" ${i===S.pg?'aria-current="page"':''}>${i}</button>`;last=i}
+  pb+=`<button data-p="${S.pg+1}" ${S.pg===n?'disabled':''} aria-label="${esc(T.next)}">›</button>`}
+ $('pager').innerHTML=pb}
+$('pager').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.pg=+b.dataset.p;draw();$('info').scrollIntoView({block:'start'})};
+$('fbtn').onclick=()=>{const on=$('flt').classList.toggle('on');$('fbtn').setAttribute('aria-expanded',on)};
+/* detail */
+const det=$('det');let cur=null,gi=0;
+function msg(x){return T.msg.replace('{t}',tt(x)).replace('{p}',pr(x)).replace('{id}',x.id)}
+function slide(i){const ph=photos(cur),n=Math.max(1,ph.length);gi=(i+n)%n;const s=$('slides');s.scrollTo({left:s.clientWidth*gi,behavior:'smooth'});upd()}
+function upd(){const ph=photos(cur);$('cnt').textContent=ph.length>1?`${T.photo} ${gi+1} ${T.of} ${ph.length}`:'';$('cnt').hidden=ph.length<2;$('gp').hidden=$('gn').hidden=ph.length<2;
+ $('thumbs').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===gi))}
+function openD(x,push){cur=x;gi=0;const ph=photos(x);
+ $('slides').innerHTML=ph.length?ph.map(p=>`<div><img src="${esc(src(p,1600))}" alt="${esc(tt(x))}" referrerpolicy="no-referrer"></div>`).join(''):`<div><svg viewBox="0 0 96 56" aria-hidden="true">${IC[x.c]||IC['Ostatní']}</svg></div>`;
+ $('thumbs').innerHTML=ph.length>1?ph.map((p,k)=>`<button type="button" data-k="${k}"><img src="${esc(src(p,200))}" alt="" referrerpolicy="no-referrer"></button>`).join(''):'';
+ $('dMeta').innerHTML=`<span>${esc(cn(x.c))}</span><span>${esc(bn(x.b))}${x.m?' · '+esc(x.m):''}</span>`;
+ $('dT').textContent=tt(x);$('dP').textContent=pr(x);$('dP').className='price'+(x.p?'':' n');
+ const kv=[];if(sps(x).length)kv.push([T.specs,sps(x).join(', ')]);if(x.k.length)kv.push([T.pn,x.k.join(', ')]);kv.push([T.code,String(x.id)]);
+ $('dKv').innerHTML=kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+ const e=encodeURIComponent(msg(x));
+ $('dWa').textContent='WhatsApp · '+T.want;$('dWa').href=`https://wa.me/${TEL}?text=${e}`;
+ $('dCall').textContent=T.callb;$('dSms').textContent=T.sms;$('dSms').href=`sms:+${TEL}?&body=${e}`;
+ $('dCopy').textContent=T.copy;$('dNum').textContent=T.num+': +420 607 992 337';$('dX').setAttribute('aria-label',T.close);
+ if(!det.open)det.showModal();$('slides').scrollLeft=0;upd();
+ if(push!==false)history.replaceState(null,'','#p'+encodeURIComponent(x.id))}
+function closeD(){det.close()}
+det.addEventListener('close',()=>{if(location.hash.startsWith('#p'))history.replaceState(null,'',S.lang==='cs'?location.pathname+location.search:'#'+S.lang)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.open,.want');if(!b)return;const x=D.find(y=>y.id===b.dataset.id);if(x)openD(x)});
+$('dX').onclick=closeD;det.addEventListener('click',e=>{if(e.target===det)closeD()});
+$('gp').onclick=()=>slide(gi-1);$('gn').onclick=()=>slide(gi+1);
+$('thumbs').onclick=e=>{const b=e.target.closest('button');if(b)slide(+b.dataset.k)};
+$('slides').addEventListener('scroll',()=>{const s=$('slides'),i=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));if(i!==gi){gi=i;upd()}},{passive:true});
+det.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')slide(gi-1);if(e.key==='ArrowRight')slide(gi+1)});
+$('slides').onclick=e=>{const im=e.target.closest('img');if(!im)return;$('zImg').src=im.src;$('zoom').showModal()};
+$('zX').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target!==$('zX'))$('zoom').close()};
+$('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg(cur));$('dCopy').textContent=T.copied}catch(e){$('dNum').textContent=msg(cur)}};
+/* language */
+function lang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
+ $('h1').textContent=T.title;$('lead').textContent=T.lead;$('lN').textContent=T.sN;$('lB').textContent=T.sB;$('call').textContent=T.call;$('foot').textContent=T.foot;
+ $('q').placeholder=T.q;$('q').setAttribute('aria-label',T.q);$('sort').setAttribute('aria-label',T.sort[0]);[...$('sort').options].forEach((o,i)=>o.textContent=T.sort[i]);
+ document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ chips('cats','c',cn);chips('brands','b',bn);models();draw();if(det.open&&cur)openD(cur,false)}
+document.querySelector('.langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;history.replaceState(null,'',b.dataset.l==='cs'?location.pathname+location.search:'#'+b.dataset.l);lang(b.dataset.l)};
+function route(){const h=location.hash.slice(1);if(L[h]&&h!==S.lang)lang(h);const m=/^p(.+)$/.exec(h);if(m){const x=D.find(y=>y.id===decodeURIComponent(m[1]));if(x)openD(x,false)}}
+addEventListener('hashchange',route);
+$('q').value=S.q;$('sort').value=S.sort;
+$('q').addEventListener('input',e=>{S.q=e.target.value;S.pg=1;draw()});
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;S.pg=1;draw()});
+if(0)addEventListener('claude:export',e=>e.detail.setRows('#grid',list().map(x=>({[T.col[0]]:tt(x),[T.col[1]]:cn(x.c),[T.col[2]]:bn(x.b),[T.models]:x.m,[T.specs]:sps(x).join(', '),[T.col[3]]:pr(x),[T.code]:x.id}))));
+function src(u,w){u=String(u).trim();const g=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(u)||/[?&]id=([\w-]{20,})/.exec(u);
+ if(g)return`https://drive.google.com/thumbnail?id=${g[1]}&sz=w${w}`;if(/^https:\/\//.test(u)||/^[\w\/.-]+$/.test(u))return u;return''}
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+ if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+function fromRows(rows){const H=rows.shift().map(s=>norm(s.trim()));const ix=k=>H.findIndex(h=>h.startsWith(k));
+ const I={id:ix('kod'),t:ix('nazev (cesky)')>=0?ix('nazev (cesky)'):ix('nazev'),p:ix('cena'),c:ix('druh'),b:ix('znacka'),m:ix('model'),sp:ix('parametry'),k:ix('cislo dilu'),f:ix('fotky'),v:ix('zobrazit'),
+  tp:ix('nazev pl'),tu:ix('nazev ua'),te:ix('nazev en'),td:ix('nazev de'),pp:ix('parametry pl'),pu:ix('parametry ua'),pe:ix('parametry en'),pd:ix('parametry de')};
+ const g=(r,k)=>I[k]>=0?(r[I[k]]||'').trim():'';const sp=s=>s?s.split(/\s*[,;]\s*/).filter(Boolean):[];
+ return rows.map(r=>{const tc=g(r,'t');if(!tc||/^ne/i.test(g(r,'v')))return null;const id=g(r,'id')||tc;
+  return{id,tc,tp:g(r,'tp')||tc,tu:g(r,'tu')||tc,te:g(r,'te')||tc,td:g(r,'td')||tc,p:parseInt(g(r,'p').replace(/[^\d]/g,''))||0,c:g(r,'c')||'Ostatní',b:g(r,'b')||'Ostatní',m:g(r,'m'),
+   sp:{cs:sp(g(r,'sp')),pl:sp(g(r,'pp')),uk:sp(g(r,'pu')),en:sp(g(r,'pe')),de:sp(g(r,'pd'))},k:sp(g(r,'k')),f:g(r,'f').split(/\s+/).filter(Boolean).filter(u=>src(u,10))}}).filter(Boolean)}
+async function load(){$('info').textContent='…';
+ const tries=[];if(SHEET_CSV)tries.push(SHEET_CSV+(SHEET_CSV.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/60000));tries.push('data.csv');
+ for(const u of tries){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const d=fromRows(parseCSV(await r.text()));if(d.length)return d}catch(e){}}return[]}
+(async()=>{D=await load();
+ D.forEach(x=>x._s=norm([x.tc,x.tp,x.tu,x.te,x.td,x.b,x.m,...x.k,x.id].join(' ')));
+ $('sN').textContent=D.length;$('sB').textContent=Object.keys(count('b')).filter(b=>b!=='Ostatní'&&b!=='Koncern VW').length;
+ lang(S.lang);route()})();
+}
+</script></body></html>
