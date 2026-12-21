@@ -1,0 +1,24 @@
+name: SEO stránky dílů
+# Z Google tabulky (nebo data.csv) vyrobí stránky dílů, seznam a sitemap.xml.
+on:
+  push:
+    branches: [main]
+    paths: [config.js, data.csv, tools/seo.py, .github/workflows/seo.yml]
+  schedule:
+    - cron: '17 */3 * * *'   # každé 3 hodiny
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: seo
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/seo.py
+      - name: Uložit změny
+        run: |
+          git add -A dil dily sitemap.xml robots.txt
+          if git diff --cached --quiet; then echo "Beze změn"; exit 0; fi
+          git -c user.name="seo-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "SEO: stránky dílů podle tabulky"
+          git push

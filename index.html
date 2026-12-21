@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katalog dílů Koněprusy</title>
+<title>Prague Car Parts – použité originální autodíly Škoda, VW, Audi</title>
 <link rel="icon" type="image/svg+xml" href="praguecarparts.svg">
-<meta name="description" content="Použité originální autodíly Škoda, VW, Audi. 479 dílů s fotkami, osobní odběr Koněprusy u Berouna, tel. 607 992 337.">
-<meta property="og:title" content="Použité originální autodíly Škoda, VW, Audi">
+<meta name="description" content="Prague Car Parts: použité originální autodíly Škoda, VW, Audi. Nárazníky, světlomety, chladiče, masky a senzory, přes 470 dílů s fotkami a cenou. Osobní odběr Koněprusy u Berouna (Praha-západ), tel. 607 992 337.">
+<link rel="canonical" href="https://praguecarparts.com/">
+<meta property="og:site_name" content="Prague Car Parts">
+<meta name="theme-color" content="#0a0d14">
+<meta property="og:title" content="Prague Car Parts – použité originální autodíly Škoda, VW, Audi">
 <meta property="og:description" content="479 dílů s fotkami. Osobní odběr Koněprusy u Berouna, tel. 607 992 337. CZ · PL · UA · EN · DE">
 <meta property="og:image" content="https://praguecarparts.com/thumb.png">
 <meta property="og:url" content="https://praguecarparts.com/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoPartsStore", "name": "Prague Car Parts", "url": "https://praguecarparts.com/", "image": "https://praguecarparts.com/thumb.png", "logo": "https://praguecarparts.com/praguecarparts.svg", "telephone": "+420607992337", "description": "Použité originální autodíly Škoda, VW, Audi: nárazníky, světlomety, chladiče, masky, senzory. Osobní odběr.", "address": {"@type": "PostalAddress", "addressLocality": "Koněprusy", "postalCode": "267 01", "addressRegion": "Středočeský kraj", "addressCountry": "CZ"}, "areaServed": ["CZ", "PL", "UA", "DE"]}</script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.brand{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7aa6ff;text-decoration:none;margin-bottom:6px}footer .all{margin:8px 0 0;font-size:14px}footer .all a{color:var(--bluei)}
 :root{color-scheme:light dark;--bg:light-dark(#eef1f6,#07090d);--card:light-dark(#fff,#121722);--ink:light-dark(#111722,#e9edf4);--mut:light-dark(#5a6475,#9aa5b8);--line:light-dark(#d5dbe5,#232b3a);--soft:light-dark(#e6ebf3,#1a2130);--band:#0a0d14;--blue:#1e63f0;--bluei:light-dark(#1550d0,#7aa6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -84,7 +89,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 2
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style></head><body>
 <header class="top"><div class="wrap">
-<div><h1 id="h1"></h1><p class="lead" id="lead"></p>
+<div><a class="brand" href="/">Prague Car Parts</a><h1 id="h1">Použité originální autodíly</h1><p class="lead" id="lead"></p>
 <div class="stats"><div><b id="sN">0</b><span id="lN"></span></div><div><b id="sB">0</b><span id="lB"></span></div></div></div>
 <div class="contact"><div class="langs" role="group" aria-label="Jazyk / Język / Мова / Language / Sprache"><button data-l="cs">CZ</button><button data-l="pl">PL</button><button data-l="uk">UA</button><button data-l="en">EN</button><button data-l="de">DE</button></div><small id="call"></small><a class="num" href="tel:+420607992337">607 992 337</a><small>+420 607 992 337 · Koněprusy</small></div>
 </div></header>
@@ -94,7 +99,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 2
 <div class="chips" id="cats" role="group"></div><div class="chips" id="brands" role="group"></div><div class="chips" id="models" role="group"></div></div>
 </div></div>
 <main><div class="wrap"><p id="info"></p><div id="grid"></div><nav class="pager" id="pager"></nav></div></main>
-<footer><div class="wrap" id="foot"></div></footer>
+<footer><div class="wrap"><div id="foot"></div><p class="all"><a href="/dily/">Seznam všech dílů</a></p></div></footer>
 <dialog id="det" aria-labelledby="dT"><div class="dw">
 <div class="gal"><button class="x" id="dX" type="button">×</button><span class="cnt" id="cnt"></span><div class="slides" id="slides"></div><button class="nav p" id="gp" type="button">‹</button><button class="nav n" id="gn" type="button">›</button><div class="thumbs" id="thumbs"></div></div>
 <div class="inf"><div class="meta" id="dMeta"></div><h2 id="dT"></h2><div class="price" id="dP"></div><dl class="kv" id="dKv"></dl>
@@ -196,7 +201,7 @@ $('zX').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target!==$('zX'
 $('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg(cur));$('dCopy').textContent=T.copied}catch(e){$('dNum').textContent=msg(cur)}};
 /* language */
 function lang(l){S.lang=l;T=L[l];document.documentElement.lang=l;
- $('h1').textContent=T.title;$('lead').textContent=T.lead;$('lN').textContent=T.sN;$('lB').textContent=T.sB;$('call').textContent=T.call;$('foot').textContent=T.foot;
+ $('h1').textContent=T.title;document.title='Prague Car Parts – '+T.title+' Škoda, VW, Audi';$('lead').textContent=T.lead;$('lN').textContent=T.sN;$('lB').textContent=T.sB;$('call').textContent=T.call;$('foot').textContent=T.foot;
  $('q').placeholder=T.q;$('q').setAttribute('aria-label',T.q);$('sort').setAttribute('aria-label',T.sort[0]);[...$('sort').options].forEach((o,i)=>o.textContent=T.sort[i]);
  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  chips('cats','c',cn);chips('brands','b',bn);models();draw();if(det.open&&cur)openD(cur,false)}
