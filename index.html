@@ -179,7 +179,7 @@ function openD(x,push){cur=x;gi=0;const ph=photos(x);
  $('slides').innerHTML=ph.length?ph.map(p=>`<div><img src="${esc(src(p,1600))}" alt="${esc(tt(x))}" referrerpolicy="no-referrer"></div>`).join(''):`<div><svg viewBox="0 0 96 56" aria-hidden="true">${IC[x.c]||IC['Ostatní']}</svg></div>`;
  $('thumbs').innerHTML=ph.length>1?ph.map((p,k)=>`<button type="button" data-k="${k}"><img src="${esc(src(p,200))}" alt="" referrerpolicy="no-referrer"></button>`).join(''):'';
  $('dMeta').innerHTML=`<span>${esc(cn(x.c))}</span><span>${esc(bn(x.b))}${x.m?' · '+esc(x.m):''}</span>`;
- $('dT').innerHTML=`<a href="/dil/${encodeURIComponent(x.id)}-${pslug(x.tc||x.t||'')}.html" title="${esc(T.open||'Otevřít detail dílu')}">${esc(tt(x))}<span class="go" aria-hidden="true">↗</span></a>`;$('dP').textContent=pr(x);$('dP').className='price'+(x.p?'':' n');
+ $('dT').innerHTML=`<a href="${S.lang==='cs'?'':'/'+S.lang}/dil/${encodeURIComponent(x.id)}-${pslug(x.tc||x.t||'')}.html" title="${esc(T.open||'Otevřít detail dílu')}">${esc(tt(x))}<span class="go" aria-hidden="true">↗</span></a>`;$('dP').textContent=pr(x);$('dP').className='price'+(x.p?'':' n');
  const kv=[];if(sps(x).length)kv.push([T.specs,sps(x).join(', ')]);if(x.k.length)kv.push([T.pn,x.k.join(', ')]);kv.push([T.code,String(x.id)]);
  $('dKv').innerHTML=kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
  const e=encodeURIComponent(msg(x));

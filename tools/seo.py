@@ -50,7 +50,8 @@ def parts(rows):
     I = {'id': ix('kod'), 't': ix('nazev (cesky)') if ix('nazev (cesky)') >= 0 else ix('nazev'),
          'p': ix('cena'), 'c': ix('druh'), 'b': ix('znacka'), 'm': ix('model'), 'sp': ix('parametry'),
          'k': ix('cislo dilu'), 'f': ix('fotky'), 'v': ix('zobrazit'),
-         'pl': ix('nazev pl'), 'uk': ix('nazev ua'), 'en': ix('nazev en'), 'de': ix('nazev de')}
+         'pl': ix('nazev pl'), 'uk': ix('nazev ua'), 'en': ix('nazev en'), 'de': ix('nazev de'),
+         'ppl': ix('parametry pl'), 'puk': ix('parametry ua'), 'pen': ix('parametry en'), 'pde': ix('parametry de')}
     out, seen = [], set()
     for r in rows[1:]:
         g = lambda k: (r[I[k]].strip() if 0 <= I[k] < len(r) else '')
@@ -63,7 +64,8 @@ def parts(rows):
                     'sp': [s for s in re.split(r'\s*[,;]\s*', g('sp')) if s],
                     'k': [s for s in re.split(r'\s*[,;]\s*', g('k')) if s],
                     'f': [photo(u) for u in g('f').split() if photo(u)],
-                    'tr': {l: g(l) for l in ('en', 'de', 'pl', 'uk') if g(l) and not g(l).startswith('#')}})
+                    'tr': {l: g(l) for l in ('en', 'de', 'pl', 'uk') if g(l) and not g(l).startswith('#')},
+                    'spl': {l: [s for s in re.split(r'\s*[,;]\s*', g('p' + l)) if s] for l in ('en', 'de', 'pl', 'uk') if g('p' + l) and not g('p' + l).startswith('#')}})
     return out
 
 def photo(u, w=1000):
@@ -76,13 +78,68 @@ def photo(u, w=1000):
         return SITE + '/' + u.lstrip('/')
     return ''
 
-def url(x):
-    return f"{SITE}/dil/{x['id']}-{slug(x['t'])}.html"
 
-def price_txt(p):
-    return f"{p:,} Kč".replace(',', ' ') if p else 'Cena dohodou'
+LANGS = ['cs', 'pl', 'uk', 'en', 'de']
+HL = {'cs': 'cs', 'pl': 'pl', 'uk': 'uk', 'en': 'en', 'de': 'de'}
+OGL = {'cs': 'cs_CZ', 'pl': 'pl_PL', 'uk': 'uk_UA', 'en': 'en_GB', 'de': 'de_DE'}
+LBL = {'cs': 'CZ', 'pl': 'PL', 'uk': 'UA', 'en': 'EN', 'de': 'DE'}
+
+def _load_L():
+    s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    i = s.index('const L=') + 8
+    return json.JSONDecoder().raw_decode(s[i:])[0]
+LJ = _load_L()  # texty katalogu (kategorie, zpráva, popisky) z index.html
+
+U = {
+ 'cs': {'cat': 'Katalog', 'all': 'Všechny díly', 'allh': 'Všechny použité autodíly ({n})', 'alld': 'Seznam {n} použitých originálních autodílů Škoda, VW, Audi a dalších značek. Nárazníky, světla, chladiče, masky. Osobní odběr Koněprusy u Berouna.',
+        'used': 'Použitý originální díl', 'pickup': 'Osobní odběr Koněprusy u Berouna', 'brand': 'Značka', 'model': 'Model', 'kind': 'Druh', 'cond': 'Stav', 'condv': 'použitý, originální',
+        'wa': 'Mám zájem přes WhatsApp', 'want': 'Mám zájem', 'sms': 'Poslat SMS', 'nophoto': 'Fotka na vyžádání', 'more': 'Další díly', 'foot': 'použité originální autodíly · Koněprusy u Berouna',
+        'perks': ['Originální díl', 'Osobní odběr Koněprusy', 'Fotky skutečného kusu']},
+ 'pl': {'cat': 'Katalog', 'all': 'Wszystkie części', 'allh': 'Wszystkie używane części samochodowe ({n})', 'alld': 'Lista {n} używanych oryginalnych części Škoda, VW, Audi i innych marek. Zderzaki, lampy, chłodnice, grille. Odbiór osobisty Koněprusy koło Berouna (Czechy).',
+        'used': 'Używana oryginalna część', 'pickup': 'Odbiór osobisty Koněprusy koło Berouna (Czechy)', 'brand': 'Marka', 'model': 'Model', 'kind': 'Rodzaj', 'cond': 'Stan', 'condv': 'używana, oryginalna',
+        'wa': 'Jestem zainteresowany (WhatsApp)', 'want': 'Jestem zainteresowany', 'sms': 'Wyślij SMS', 'nophoto': 'Zdjęcie na życzenie', 'more': 'Więcej części', 'foot': 'używane oryginalne części · Koněprusy, Czechy',
+        'perks': ['Oryginalna część', 'Odbiór osobisty Koněprusy', 'Zdjęcia prawdziwej części']},
+ 'uk': {'cat': 'Каталог', 'all': 'Усі деталі', 'allh': 'Усі вживані автозапчастини ({n})', 'alld': 'Список {n} вживаних оригінальних запчастин Škoda, VW, Audi та інших марок. Бампери, фари, радіатори, решітки. Самовивіз Конєпруси біля Бероуна (Чехія).',
+        'used': 'Вживана оригінальна деталь', 'pickup': 'Самовивіз Конєпруси біля Бероуна (Чехія)', 'brand': 'Марка', 'model': 'Модель', 'kind': 'Тип', 'cond': 'Стан', 'condv': 'вживана, оригінальна',
+        'wa': 'Мене цікавить (WhatsApp)', 'want': 'Мене цікавить', 'sms': 'Надіслати SMS', 'nophoto': 'Фото на запит', 'more': 'Інші деталі', 'foot': 'вживані оригінальні автозапчастини · Конєпруси, Чехія',
+        'perks': ['Оригінальна деталь', 'Самовивіз Конєпруси', 'Фото реальної деталі']},
+ 'en': {'cat': 'Catalogue', 'all': 'All parts', 'allh': 'All used car parts ({n})', 'alld': 'List of {n} used genuine car parts for Škoda, VW, Audi and other makes. Bumpers, lights, radiators, grilles. Pickup in Koněprusy near Beroun, Czech Republic.',
+        'used': 'Used genuine part', 'pickup': 'Pickup in Koněprusy near Beroun, Czech Republic', 'brand': 'Make', 'model': 'Model', 'kind': 'Category', 'cond': 'Condition', 'condv': 'used, genuine',
+        'wa': "I'm interested (WhatsApp)", 'want': "I'm interested", 'sms': 'Send SMS', 'nophoto': 'Photo on request', 'more': 'More parts', 'foot': 'used genuine car parts · Koněprusy, Czech Republic',
+        'perks': ['Genuine part', 'Pickup in Koněprusy', 'Photos of the actual part']},
+ 'de': {'cat': 'Katalog', 'all': 'Alle Teile', 'allh': 'Alle gebrauchten Autoteile ({n})', 'alld': 'Liste von {n} gebrauchten Original-Autoteilen für Škoda, VW, Audi und weitere Marken. Stoßstangen, Scheinwerfer, Kühler, Grills. Abholung in Koněprusy bei Beroun, Tschechien.',
+        'used': 'Gebrauchtes Originalteil', 'pickup': 'Abholung in Koněprusy bei Beroun, Tschechien', 'brand': 'Marke', 'model': 'Modell', 'kind': 'Kategorie', 'cond': 'Zustand', 'condv': 'gebraucht, original',
+        'wa': 'Ich habe Interesse (WhatsApp)', 'want': 'Interesse', 'sms': 'SMS senden', 'nophoto': 'Foto auf Anfrage', 'more': 'Weitere Teile', 'foot': 'gebrauchte Original-Autoteile · Koněprusy, Tschechien',
+        'perks': ['Originalteil', 'Abholung in Koněprusy', 'Fotos des echten Teils']},
+}
+
+def pre(l):
+    return '' if l == 'cs' else '/' + l
+
+def cat_url(l):
+    return '/' if l == 'cs' else '/#' + l
+
+def url(x, l='cs', absolute=True):
+    p = f"{pre(l)}/dil/{x['id']}-{slug(x['t'])}.html"
+    return SITE + p if absolute else p
+
+def tt(x, l):
+    return x['t'] if l == 'cs' else (x['tr'].get(l) or x['t'])
+
+def cat(x, l):
+    return LJ[l]['C'].get(x['c'], x['c']) if x['c'] else ''
+
+def brand(x, l):
+    return LJ[l]['other'] if x['b'] == 'Ostatní' else x['b']
+
+def price_txt(p, l='cs'):
+    if not p:
+        return LJ[l]['agree']
+    n = f"{p:,}".replace(',', '\u00a0' if l != 'en' else ',')
+    return f"{n} Kč" if l in ('cs', 'pl', 'uk') else f"{n} CZK"
 
 e = lambda s: html.escape(str(s), quote=True)
+
 
 CSS = """:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#07090d);--card:light-dark(#fff,#10151f);--ink:light-dark(#0e1420,#eef2f8);--mut:light-dark(#5d6778,#8f9bb0);--line:light-dark(#e1e6ee,#1e2635);--soft:light-dark(#eef2f8,#161d2a);--blue:#1e63f0;--bluei:light-dark(#1550d0,#7aa6ff)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -91,6 +148,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}.logo img{width:28px;height:28px}
 .tel{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;transition:.2s}.tel:hover{border-color:var(--blue);background:rgba(30,99,240,.15)}
+.tr8{display:flex;align-items:center;gap:14px}.langs{display:flex;gap:2px}.langs a{color:#9aa5b8;text-decoration:none;font-size:13px;font-weight:600;padding:6px 7px;border-radius:6px}.langs a:hover{color:#fff}.langs a[aria-current=true]{color:#fff;background:rgba(255,255,255,.1)}.tr a{text-decoration:none}.tr a:hover{color:var(--bluei)}
 .bc{font-size:13px;color:var(--mut);margin:26px 0 18px;display:flex;flex-wrap:wrap;gap:6px}.bc a{text-decoration:none}.bc a:hover{color:var(--bluei)}.bc span{opacity:.5}
 .pp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;align-items:start}
 .gal .main{aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}.gal .main img{width:100%;height:100%;object-fit:cover;display:block}
@@ -110,6 +168,7 @@ dl{margin:0;border-top:1px solid var(--line)}dl div{display:flex;justify-content
 footer{margin-top:80px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px;padding:26px 0 40px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{color:var(--bluei)}
 .dock{display:none}
 h2.b{font:700 26px/1.2 "Barlow Condensed",Barlow,sans-serif;margin:38px 0 10px}ul.list{columns:2 320px;padding-left:18px}ul.list li{margin:0 0 5px;break-inside:avoid}ul.list a{text-decoration:none}ul.list a:hover{color:var(--bluei)}.toc a{text-decoration:none;color:var(--bluei)}
+.logo{white-space:nowrap}@media(max-width:480px){.logo{font-size:16px;gap:8px;letter-spacing:.05em}.logo img{width:24px;height:24px}.langs a{padding:6px 4px;font-size:12px}}
 @media(max-width:860px){.pp{grid-template-columns:1fr;gap:26px}.inf{position:static}.grid{grid-template-columns:repeat(2,1fr)}.top .tel{display:none}.gal{margin:0 -20px}.gal .main{border-radius:0;border-left:0;border-right:0}.thumbs{padding:0 20px}
 .dock{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.dock .btn{height:46px}.dock .btn.pri{grid-column:auto}body.pg{padding-bottom:76px}}"""
 
@@ -117,16 +176,27 @@ IC_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d
 IC_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
 IC_SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
 
-def page(title, desc, canon, body, image=None, ld=None, extra='', cls=''):
+
+def page(l, title, desc, canon, body, alts=None, image=None, ld=None, extra='', cls=''):
+    u = U[l]
     ldj = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     img = f'<meta property="og:image" content="{e(image)}">\n' if image else ''
+    alt = ''
+    sw = ''
+    if alts:
+        alt = ''.join(f'<link rel="alternate" hreflang="{HL[k]}" href="{e(v)}">\n' for k, v in alts.items())
+        alt += f'<link rel="alternate" hreflang="x-default" href="{e(alts["cs"])}">\n'
+        sw = '<nav class="langs" aria-label="Language">' + ''.join(
+            f'<a href="{e(v)}" hreflang="{HL[k]}" lang="{HL[k]}"{" aria-current=\"true\"" if k == l else ""}>{LBL[k]}</a>' for k, v in alts.items()) + '</nav>'
+    home = cat_url(l)
     return f"""<!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{HL[l]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <link rel="icon" type="image/svg+xml" href="/praguecarparts.svg">
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}">
-<meta property="og:site_name" content="{NAME}">
+{alt}<meta property="og:site_name" content="{NAME}">
+<meta property="og:locale" content="{OGL[l]}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}">
@@ -136,65 +206,70 @@ def page(title, desc, canon, body, image=None, ld=None, extra='', cls=''):
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 {ldj}</head><body class="{cls}">
-<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/praguecarparts.svg" alt="" width="28" height="28">{NAME}</a><a class="tel" href="tel:+{TEL}">{TEL_TXT}</a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="{home}"><img src="/praguecarparts.svg" alt="" width="28" height="28">{NAME}</a><div class="tr8">{sw}<a class="tel" href="tel:+{TEL}">{TEL_TXT}</a></div></div></header>
 <main class="wrap">
 {body}
 </main>
-<footer><div class="wrap"><span>© {NAME} · použité originální autodíly · Koněprusy u Berouna</span><span><a href="/">Katalog</a> · <a href="/dily/">Všechny díly</a> · <a href="tel:+{TEL}">{TEL_TXT}</a></span></div></footer>
+<footer><div class="wrap"><span>© {NAME} · {e(u['foot'])}</span><span><a href="{home}">{e(u['cat'])}</a> · <a href="{pre(l)}/dily/">{e(u['all'])}</a> · <a href="tel:+{TEL}">{TEL_TXT}</a></span></div></footer>
 {extra}</body></html>
 """
 
-def part_page(x):
-    car = ' '.join(s for s in (x['b'], x['m']) if s)
-    title = f"{x['t']} | {NAME}"
-    bits = [x['t'], price_txt(x['p'])]
-    if x['sp']:
-        bits.append(', '.join(x['sp']))
+def part_page(x, l):
+    u, Ll = U[l], LJ[l]
+    t = tt(x, l)
+    sp = x['spl'].get(l) or x['sp']
+    pt = price_txt(x['p'], l)
+    title = f"{t} | {NAME}"
+    bits = [t, pt]
+    if sp:
+        bits.append(', '.join(sp))
     if x['k']:
-        bits.append('číslo dílu ' + ', '.join(x['k']))
-    desc = ('Použitý originální díl: ' + ' · '.join(bits) + '. Osobní odběr Koněprusy u Berouna, tel. ' + TEL_TXT)[:300]
-    kv = [('Značka', x['b']), ('Model', x['m']), ('Druh', x['c']), ('Parametry', ', '.join(x['sp'])),
-          ('Číslo dílu', ', '.join(x['k'])), ('Stav', 'použitý, originální'), ('Kód', x['id'])]
+        bits.append(Ll['pn'] + ' ' + ', '.join(x['k']))
+    desc = (u['used'] + ': ' + ' · '.join(bits) + '. ' + u['pickup'] + ', tel. ' + TEL_TXT)[:300]
+    kv = [(u['brand'], brand(x, l)), (u['model'], x['m']), (u['kind'], cat(x, l)), (Ll['specs'], ', '.join(sp)),
+          (Ll['pn'], ', '.join(x['k'])), (u['cond'], u['condv']), (Ll['code'], x['id'])]
     dl = ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in kv if v)
-    msg = f"Dobrý den, mám zájem o díl: {x['t']} (kód {x['id']}). {url(x)}"
+    msg = Ll['msg'].replace('{t}', t).replace('{p}', pt).replace('{id}', x['id']) + ' ' + url(x, l)
     wa = 'https://wa.me/' + TEL + '?text=' + urllib.request.quote(msg)
     sms = f'sms:+{TEL}?body=' + urllib.request.quote(msg)
     if x['f']:
-        main_img = f'<img id="mi" src="{e(x["f"][0])}" alt="{e(x["t"])}" width="1000" height="750" referrerpolicy="no-referrer">'
+        main_img = f'<img id="mi" src="{e(x["f"][0])}" alt="{e(t)}" width="1000" height="750" referrerpolicy="no-referrer">'
     else:
-        main_img = '<div class="noimg">Fotka na vyžádání</div>'
+        main_img = f'<div class="noimg">{e(u["nophoto"])}</div>'
     thumbs = ''
     if len(x['f']) > 1:
         thumbs = '<div class="thumbs">' + ''.join(
-            f'<button type="button" data-src="{e(u)}" aria-label="Fotka {i + 1}" aria-current="{"true" if i == 0 else "false"}"><img src="{e(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'
-            for i, u in enumerate(x['f'])) + '</div>'
-    tags = ''.join(f'<span>{e(t)}</span>' for t in (x['c'], x['b']) if t)
-    names = {'en': 'EN', 'de': 'DE', 'pl': 'PL', 'uk': 'UA'}
-    tr = ''.join(f'<p><b>{names[l]}</b> {e(t)}</p>' for l, t in x['tr'].items())
-    crumbs = f'<a href="/">Katalog</a><span>/</span><a href="/dily/">Všechny díly</a>' + (f'<span>/</span><a href="/dily/#{slug(x["b"])}">{e(x["b"])}</a>' if x['b'] else '')
+            f'<button type="button" data-src="{e(v)}" aria-label="{e(Ll["photo"])} {i + 1}" aria-current="{"true" if i == 0 else "false"}"><img src="{e(v)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'
+            for i, v in enumerate(x['f'])) + '</div>'
+    tags = ''.join(f'<span>{e(v)}</span>' for v in (cat(x, l), brand(x, l)) if v)
+    names = {'cs': 'CZ', 'en': 'EN', 'de': 'DE', 'pl': 'PL', 'uk': 'UA'}
+    others = {k: tt(x, k) for k in LANGS if k != l}
+    tr = ''.join(f'<p><b>{names[k]}</b> <a href="{e(url(x, k))}" hreflang="{HL[k]}" lang="{HL[k]}">{e(v)}</a></p>' for k, v in others.items())
+    crumbs = f'<a href="{cat_url(l)}">{e(u["cat"])}</a><span>/</span><a href="{pre(l)}/dily/">{e(u["all"])}</a>' + (f'<span>/</span><a href="{pre(l)}/dily/#{slug(x["b"])}">{e(brand(x, l))}</a>' if x['b'] else '')
     rel = related(x)
     rel_html = ''
     if rel:
-        cards = ''.join(f'<a class="cd" href="/dil/{e(y["id"])}-{slug(y["t"])}.html"><div class="ph">' +
+        cards = ''.join(f'<a class="cd" href="{e(url(y, l, False))}"><div class="ph">' +
                         (f'<img src="{e(y["f"][0])}" alt="" loading="lazy" referrerpolicy="no-referrer">' if y['f'] else '') +
-                        f'</div><div><h3>{e(y["t"])}</h3><b>{e(price_txt(y["p"]))}</b></div></a>' for y in rel)
-        rel_html = f'<section class="rel"><h2>Další díly {e(" ".join(t for t in (x["b"], x["m"]) if t) or "z katalogu")}</h2><div class="grid">{cards}</div></section>'
+                        f'</div><div><h3>{e(tt(y, l))}</h3><b>{e(price_txt(y["p"], l))}</b></div></a>' for y in rel)
+        car = ' '.join(v for v in (brand(x, l), x['m']) if v)
+        rel_html = f'<section class="rel"><h2>{e(u["more"])} {e(car)}</h2><div class="grid">{cards}</div></section>'
     body = f"""<nav class="bc">{crumbs}</nav>
 <article class="pp"><div class="gal"><div class="main">{main_img}</div>{thumbs}</div>
-<div class="inf"><div class="tags">{tags}</div><h1>{e(x['t'])}</h1>
-<div class="price"><b>{e(price_txt(x['p']))}</b></div>
-<div class="cta"><a class="btn pri" href="{e(wa)}">{IC_WA}Mám zájem přes WhatsApp</a><a class="btn" href="tel:+{TEL}">{IC_TEL}Zavolat</a><a class="btn" href="{e(sms)}">{IC_SMS}Poslat SMS</a></div>
+<div class="inf"><div class="tags">{tags}</div><h1>{e(t)}</h1>
+<div class="price"><b>{e(pt)}</b></div>
+<div class="cta"><a class="btn pri" href="{e(wa)}">{IC_WA}{e(u['wa'])}</a><a class="btn" href="tel:+{TEL}">{IC_TEL}{e(Ll['callb'])}</a><a class="btn" href="{e(sms)}">{IC_SMS}{e(u['sms'])}</a></div>
 <dl>{dl}</dl>
-<ul class="perks"><li>Originální díl</li><li>Osobní odběr Koněprusy</li><li>Fotky skutečného kusu</li></ul>
-{f'<div class="tr">{tr}</div>' if tr else ''}</div></article>
+<ul class="perks">{''.join(f'<li>{e(p)}</li>' for p in u['perks'])}</ul>
+<div class="tr">{tr}</div></div></article>
 {rel_html}"""
-    extra = f'<nav class="dock"><a class="btn" href="tel:+{TEL}">{IC_TEL}Zavolat</a><a class="btn pri" href="{e(wa)}">{IC_WA}Mám zájem</a></nav>'
+    extra = f'<nav class="dock"><a class="btn" href="tel:+{TEL}">{IC_TEL}{e(Ll["callb"])}</a><a class="btn pri" href="{e(wa)}">{IC_WA}{e(u["want"])}</a></nav>'
     if thumbs:
         extra += "<script>document.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{document.getElementById('mi').src=b.dataset.src;document.querySelectorAll('.thumbs button').forEach(c=>c.setAttribute('aria-current',c===b))})</script>"
-    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': x['t'], 'sku': x['id'], 'url': url(x),
+    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': t, 'sku': x['id'], 'url': url(x, l),
             'description': desc, 'itemCondition': 'https://schema.org/UsedCondition',
             'offers': {'@type': 'Offer', 'priceCurrency': 'CZK', 'availability': 'https://schema.org/InStock',
-                       'itemCondition': 'https://schema.org/UsedCondition', 'url': url(x),
+                       'itemCondition': 'https://schema.org/UsedCondition', 'url': url(x, l),
                        'seller': {'@type': 'Organization', 'name': NAME}}}
     if x['p']:
         prod['offers']['price'] = x['p']
@@ -207,12 +282,13 @@ def part_page(x):
     if x['k']:
         prod['mpn'] = x['k'][0]
     if x['c']:
-        prod['category'] = x['c']
+        prod['category'] = cat(x, l)
     bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-        {'@type': 'ListItem', 'position': 1, 'name': NAME, 'item': SITE + '/'},
-        {'@type': 'ListItem', 'position': 2, 'name': 'Všechny díly', 'item': SITE + '/dily/'},
-        {'@type': 'ListItem', 'position': 3, 'name': x['t'], 'item': url(x)}]}
-    return page(title, desc, url(x), body, x['f'][0] if x['f'] else SITE + '/thumb.png', [prod, bc], extra, 'pg')
+        {'@type': 'ListItem', 'position': 1, 'name': NAME, 'item': SITE + cat_url(l)},
+        {'@type': 'ListItem', 'position': 2, 'name': u['all'], 'item': SITE + pre(l) + '/dily/'},
+        {'@type': 'ListItem', 'position': 3, 'name': t, 'item': url(x, l)}]}
+    alts = {k: url(x, k) for k in LANGS}
+    return page(l, title, desc, url(x, l), body, alts, x['f'][0] if x['f'] else SITE + '/thumb.png', [prod, bc], extra, 'pg')
 
 ALL = []
 
@@ -222,47 +298,57 @@ def related(x, n=4):
     pool.sort(key=lambda y: (not same(y, 'm') or not same(y, 'b'), not same(y, 'b'), not same(y, 'c'), y['id']))
     return [y for y in pool if same(y, 'b')][:n]
 
-def list_page(P):
+def list_page(P, l):
+    u = U[l]
     by = {}
     for x in P:
         by.setdefault(x['b'] or 'Ostatní', []).append(x)
     order = sorted(by, key=lambda b: (-len(by[b]), norm(b)))
-    toc = ' · '.join(f'<a href="#{slug(b)}">{e(b)} ({len(by[b])})</a>' for b in order)
+    bn = lambda b: LJ[l]['other'] if b == 'Ostatní' else b
+    toc = ' · '.join(f'<a href="#{slug(b)}">{e(bn(b))} ({len(by[b])})</a>' for b in order)
     secs = ''
     for b in order:
-        items = sorted(by[b], key=lambda x: (norm(x['m']), norm(x['t'])))
-        lis = ''.join(f'<li><a href="/dil/{e(x["id"])}-{slug(x["t"])}.html">{e(x["t"])}</a> – {e(price_txt(x["p"]))}</li>' for x in items)
-        secs += f'<h2 class="b" id="{slug(b)}">{e(b)}</h2><ul class="list">{lis}</ul>\n'
-    body = f'<nav class="bc"><a href="/">Katalog</a><span>/</span>Všechny díly</nav><h1>Všechny použité autodíly ({len(P)})</h1><p class="toc">{toc}</p>\n{secs}'
-    desc = f'Seznam {len(P)} použitých originálních autodílů Škoda, VW, Audi a dalších značek. Nárazníky, světla, chladiče, masky. Osobní odběr Koněprusy u Berouna.'
-    return page(f'Všechny díly ({len(P)}) | {NAME}', desc, SITE + '/dily/', body, SITE + '/thumb.png')
+        items = sorted(by[b], key=lambda x: (norm(x['m']), norm(tt(x, l))))
+        lis = ''.join(f'<li><a href="{e(url(x, l, False))}">{e(tt(x, l))}</a> – {e(price_txt(x["p"], l))}</li>' for x in items)
+        secs += f'<h2 class="b" id="{slug(b)}">{e(bn(b))}</h2><ul class="list">{lis}</ul>\n'
+    h = u['allh'].replace('{n}', str(len(P)))
+    body = f'<nav class="bc"><a href="{cat_url(l)}">{e(u["cat"])}</a><span>/</span>{e(u["all"])}</nav><h1>{e(h)}</h1><p class="toc">{toc}</p>\n{secs}'
+    desc = u['alld'].replace('{n}', str(len(P)))
+    alts = {k: SITE + pre(k) + '/dily/' for k in LANGS}
+    return page(l, f'{h} | {NAME}', desc, SITE + pre(l) + '/dily/', body, alts, SITE + '/thumb.png')
+
+def write_if_changed(p, s):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    if not os.path.exists(p) or open(p, encoding='utf-8').read() != s:
+        open(p, 'w', encoding='utf-8').write(s)
 
 def main():
     P = parts(load_rows())
-    ALL[:] = P
     if not P:
         sys.exit('Žádné díly, nic neměním.')
-    d = os.path.join(ROOT, 'dil')
-    os.makedirs(d, exist_ok=True)
-    want = {}
+    ALL[:] = P
+    for l in LANGS:
+        d = os.path.join(ROOT, pre(l).lstrip('/'), 'dil')
+        os.makedirs(d, exist_ok=True)
+        want = {f"{x['id']}-{slug(x['t'])}.html": x for x in P}
+        for f in os.listdir(d):
+            if f.endswith('.html') and f not in want:
+                os.remove(os.path.join(d, f))
+        for f, x in want.items():
+            write_if_changed(os.path.join(d, f), part_page(x, l))
+        write_if_changed(os.path.join(ROOT, pre(l).lstrip('/'), 'dily', 'index.html'), list_page(P, l))
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    def entry(alts):
+        links = ''.join(f'<xhtml:link rel="alternate" hreflang="{HL[k]}" href="{e(v)}"/>' for k, v in alts.items())
+        return ''.join(f'<url><loc>{e(v)}</loc>{links}</url>\n' for v in alts.values())
+    sm += f'<url><loc>{SITE}/</loc></url>\n'
+    sm += entry({k: SITE + pre(k) + '/dily/' for k in LANGS})
     for x in P:
-        want[f"{x['id']}-{slug(x['t'])}.html"] = part_page(x)
-    for f in os.listdir(d):
-        if f.endswith('.html') and f not in want:
-            os.remove(os.path.join(d, f))
-    for f, s in want.items():
-        p = os.path.join(d, f)
-        if not os.path.exists(p) or open(p, encoding='utf-8').read() != s:
-            open(p, 'w', encoding='utf-8').write(s)
-    os.makedirs(os.path.join(ROOT, 'dily'), exist_ok=True)
-    open(os.path.join(ROOT, 'dily', 'index.html'), 'w', encoding='utf-8').write(list_page(P))
-    today = date.today().isoformat()
-    urls = [SITE + '/', SITE + '/dily/'] + [url(x) for x in P]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += ''.join(f'<url><loc>{e(u)}</loc></url>\n' for u in urls) + '</urlset>\n'
-    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
-    open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
-    print('hotovo:', len(P), 'stránek dílů,', today)
+        sm += entry({k: url(x, k) for k in LANGS})
+    sm += '</urlset>\n'
+    write_if_changed(os.path.join(ROOT, 'sitemap.xml'), sm)
+    write_if_changed(os.path.join(ROOT, 'robots.txt'), f'User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
+    print('hotovo:', len(P), 'dílů ×', len(LANGS), 'jazyků')
 
 if __name__ == '__main__':
     main()
