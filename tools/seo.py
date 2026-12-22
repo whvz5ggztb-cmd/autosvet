@@ -205,6 +205,7 @@ def page(l, title, desc, canon, body, alts=None, image=None, ld=None, extra='', 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <style>{CSS}</style>
+<script src="/config.js" defer></script><script src="/mereni.js" defer></script>
 {ldj}</head><body class="{cls}">
 <header class="top"><div class="wrap"><a class="logo" href="{home}"><img src="/praguecarparts.svg" alt="" width="28" height="28">{NAME}</a><div class="tr8">{sw}<a class="tel" href="tel:+{TEL}">{TEL_TXT}</a></div></div></header>
 <main class="wrap">
