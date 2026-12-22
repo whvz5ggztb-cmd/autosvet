@@ -3,4 +3,4 @@
 window.SHEET_CSV = "";
 
 // Google Analytics: ID měření ve tvaru "G-XXXXXXXXXX". Prázdné = nic se neměří a lišta s cookies se nezobrazí.
-window.GA_ID = "";
+window.GA_ID = "G-ZRTDQC2QHW";
