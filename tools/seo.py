@@ -15,8 +15,8 @@ from datetime import date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://praguecarparts.com'
 NAME = 'Prague Car Parts'
-TEL = '420607992337'
-TEL_TXT = '+420 607 992 337'
+TEL = '420601003057'
+TEL_TXT = '+420 601 003 057'
 
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower())
@@ -177,6 +177,9 @@ IC_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 IC_SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
 
 
+CBAR_HTML = '<div class="cbar"><div class="wrap"><a class="cb-m" href="mailto:skodavwpart@seznam.cz" aria-label="E-mail skodavwpart@seznam.cz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>skodavwpart@seznam.cz</span></a><span class="cb-r"><a href="tel:+420601003057" aria-label="Telefon +420 601 003 057"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="cb-n">+420 601 003 057</span></a><a class="cb-w" href="https://wa.me/420601003057" target="_blank" rel="noopener" aria-label="WhatsApp +420 601 003 057"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span class="cb-n">WhatsApp</span></a></span></div></div>'
+CBAR_CSS = '.cbar{position:sticky;top:0;z-index:20;height:40px;background:#12161d;color:#e8eaee;font:500 13px/1 Inter,system-ui,sans-serif}.cbar .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.cbar a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;height:40px;padding:0 4px;white-space:nowrap}.cbar a:hover{color:#fff}.cbar a:hover span{text-decoration:underline;text-underline-offset:3px}.cbar svg{width:17px;height:17px;flex:none;color:#9fb2e8}.cbar .cb-w svg{color:#25d366}.cb-r{display:flex;gap:18px}@media(max-width:560px){.cbar{font-size:12.5px}.cb-r{gap:6px}.cb-n{display:none}.cbar .cb-r a{width:40px;justify-content:center}.cbar svg{width:19px;height:19px}}'
+
 def page(l, title, desc, canon, body, alts=None, image=None, ld=None, extra='', cls=''):
     u = U[l]
     ldj = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
@@ -204,9 +207,10 @@ def page(l, title, desc, canon, body, alts=None, image=None, ld=None, extra='', 
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<style>{CSS}{CBAR_CSS}.top{{top:40px}}.inf{{top:136px}}</style>
 <script src="/config.js" defer></script><script src="/mereni.js" defer></script>
 {ldj}</head><body class="{cls}">
+{CBAR_HTML}
 <header class="top"><div class="wrap"><a class="logo" href="{home}"><img src="/praguecarparts.svg" alt="" width="28" height="28">{NAME}</a><div class="tr8">{sw}<a class="tel" href="tel:+{TEL}">{TEL_TXT}</a></div></div></header>
 <main class="wrap">
 {body}
